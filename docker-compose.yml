@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  mock-api:
+    build: ./mock-api
+    ports:
+      - "4000:4000"
+    environment:
+      - PORT=4000
+      - JWT_SECRET=${JWT_SECRET:-super-secret-jwt-key-change-me}
+      - NODE_ENV=production
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - mock-api
+    environment:
+      - VITE_API_URL=http://mock-api:4000
+    restart: unless-stopped
